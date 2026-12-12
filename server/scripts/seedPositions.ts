@@ -47,6 +47,7 @@ const IT_ROLES = [
 ];
 
 const NON_IT_ROLES = [
+  "Tally",
   "HR Executive",
   "HR Manager",
   "Recruiter",

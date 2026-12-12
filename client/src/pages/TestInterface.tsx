@@ -295,7 +295,7 @@ export default function TestInterface() {
             </div>
             <div className={styles.detailBox}>
               <span className={styles.detailLabel}>Total Questions</span>
-              <span className={styles.detailValue}>30 MCQs</span>
+              <span className={styles.detailValue}>{questions.length} MCQs</span>
             </div>
           </div>
 

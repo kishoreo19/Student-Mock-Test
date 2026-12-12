@@ -4,12 +4,28 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
-const app = express();
-
+import prisma from './db';
+import { ensureTallySeeded } from './tallySeed';
+import { ensureExcelRolesAndQuestionsSeeded } from './excelSeed';
 import apiRoutes from './routes/api';
+
+const app = express();
 
 app.use(cors());
 app.use(express.json());
+
+let seedPromise: Promise<void> | null = (async () => {
+  await ensureTallySeeded(prisma);
+  await ensureExcelRolesAndQuestionsSeeded(prisma);
+})();
+
+app.use(async (_req, _res, next) => {
+  if (seedPromise) {
+    await seedPromise;
+    seedPromise = null;
+  }
+  next();
+});
 
 app.use('/api', apiRoutes);
 

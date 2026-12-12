@@ -337,7 +337,7 @@ export default function GlobalCandidates() {
                     <td>
                       {(c.assessment?.status === 'COMPLETED' || c.assessment?.status === 'TERMINATED') ? (
                         <div className={styles.scoreCell}>
-                          <span className={styles.scoreVal}>{c.assessment.score}/30</span>
+                          <span className={styles.scoreVal}>{c.assessment.score}/{c.assessment.total_questions || 30}</span>
                           <span className={styles.percentVal}>{Math.round(c.assessment.percentage)}%</span>
                         </div>
                       ) : '-'}
@@ -401,7 +401,7 @@ export default function GlobalCandidates() {
                   <p><strong>Login Time (Start):</strong> {formatDateTime(selectedCandidate.assessment?.start_time)}</p>
                   <p><strong>Exit Time (Submit):</strong> {formatDateTime(selectedCandidate.assessment?.completed_at)}</p>
                   <p><strong>Time Taken:</strong> {formatDuration(selectedCandidate.assessment?.duration)}</p>
-                  <p><strong>Score:</strong> {selectedCandidate.assessment?.score}/30 ({Math.round(selectedCandidate.assessment?.percentage || 0)}%)</p>
+                  <p><strong>Score:</strong> {selectedCandidate.assessment?.score}/{selectedCandidate.assessment?.total_questions || 30} ({Math.round(selectedCandidate.assessment?.percentage || 0)}%)</p>
                   <div style={{ marginTop: '0.75rem', padding: '0.75rem', background: 'rgba(79, 70, 229, 0.05)', borderRadius: '8px', border: '1px solid rgba(79, 70, 229, 0.1)' }}>
                     <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.85rem' }}><strong>Aptitude:</strong> {selectedCandidate.assessment?.aptitude_score || 0}/10</p>
                     <p style={{ margin: '0 0 0.25rem 0', fontSize: '0.85rem' }}><strong>Grammar:</strong> {selectedCandidate.assessment?.grammar_score || 0}/10</p>

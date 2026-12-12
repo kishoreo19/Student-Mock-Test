@@ -318,11 +318,26 @@ router.post('/candidates/register', async (req: Request, res: Response) => {
       include: { assessment: true }
     });
 
-    if (candidate) {
+    if (candidate && candidate.assessment) {
       return res.status(403).json({ 
         error: 'TEST ALREADY COMPLETED', 
         message: 'You have already attempted this test. Only one attempt is allowed per email address and phone number.' 
       });
+    }
+
+    if (candidate && !candidate.assessment) {
+      await prisma.candidate.delete({ where: { candidate_id: candidate.candidate_id } });
+      candidate = null;
+    }
+
+    const count = await prisma.assessment.count({
+      where: { position }
+    });
+    const setNumber = (count % 4) + 1;
+
+    const allQuestions = await fetchPositionQuestions(position, department, setNumber);
+    if (allQuestions.length === 0) {
+      return res.status(400).json({ error: `No questions available for this role in Set ${setNumber}.` });
     }
 
     const college = await prisma.college.findUnique({
@@ -359,16 +374,6 @@ router.post('/candidates/register', async (req: Request, res: Response) => {
       });
 
     if (!candidate.assessment) {
-      const count = await prisma.assessment.count({
-        where: { position }
-      });
-      const setNumber = (count % 4) + 1;
-
-      let allQuestions = await fetchPositionQuestions(position, department, setNumber);
-      if (allQuestions.length === 0) {
-        return res.status(400).json({ error: `No questions available for this role in Set ${setNumber}.` });
-      }
-
       // Do not globally shuffle the 30 questions, so sections remain sequential (1-10, 11-20, 21-30).
 
       const assessment = await prisma.assessment.create({
@@ -529,9 +534,9 @@ router.post('/assessments/:assessmentId/submit', async (req: Request, res: Respo
 
   assessment.answers.forEach((a: any) => {
     if (a.is_correct) {
-      if (a.question.category === 'Aptitude') aptitude_score++;
-      else if (a.question.category.includes('Grammar')) grammar_score++;
-      else coding_score++; // Anything else (Coding & Technical, General Knowledge, Reasoning) goes to coding/role-based
+      if (a.question.category.includes('Aptitude')) aptitude_score++;
+      else if (a.question.category.includes('Grammar') || a.question.category.includes('Verbal')) grammar_score++;
+      else coding_score++; // Anything else (Coding & Technical, Professional Knowledge, General Knowledge, Reasoning) goes to coding/role-based
     }
   });
   
@@ -650,6 +655,7 @@ const GENERAL_ROLES = [
 ];
 
 const NON_IT_ROLES = [
+  "Tally",
   "HR Executive", "HR Manager", "Recruiter", "Talent Acquisition Executive",
   "Payroll Executive", "Accountant", "Finance Executive", "Financial Analyst",
   "Banking Executive", "Insurance Executive", "Sales Executive", "Sales Manager",

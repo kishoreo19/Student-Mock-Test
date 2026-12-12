@@ -135,7 +135,7 @@ export default function PositionsList() {
               ))
             ) : (
               <tr>
-                <td colSpan={4} style={{ textAlign: 'center', padding: '2rem' }}>No positions found.</td>
+                <td colSpan={5} style={{ textAlign: 'center', padding: '2rem' }}>No positions found.</td>
               </tr>
             )}
           </tbody>

@@ -112,6 +112,7 @@ export const IT_ROLES = [
 ];
 
 export const NON_IT_ROLES = [
+  "Tally",
   "HR Executive",
   "HR Manager",
   "Recruiter",
